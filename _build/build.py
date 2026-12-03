@@ -86,7 +86,7 @@ def stage(product: dict, cls: str = "", label: bool = True, lazy: bool = False) 
     else:
         inner_cls += " fill"
         lz = ' loading="lazy"' if lazy else ""
-        body = f'<img src="{media(product["hero"], small=True)}" alt="{product["name"]}"{lz}>'
+        body = f'<img src="{media(product["hero"], small=True)}" alt="{C.alt(product, product["hero"])}"{lz}>'
         chip = tag(product["serial"], "acc")
     tag_html = f'<span class="stage-tag">{chip}</span>' if label else ""
     return f'<div class="stage-wrap"><div class="{inner_cls}">{body}</div>{tag_html}</div>'
@@ -97,7 +97,7 @@ def thumb(product: dict) -> str:
     if product.get("loop"):
         return (f'<video src="{media(product["loop"] + ".mp4")}" poster="{media(product["loop"] + ".jpg")}" '
                 f'autoplay muted loop playsinline preload="none" aria-hidden="true"></video>')
-    return f'<img src="{media(product["hero"], small=True)}" alt="" loading="lazy">'
+    return f'<img src="{media(product["hero"], small=True)}" alt="{C.alt(product, product["hero"])}" loading="lazy">'
 
 
 def eur(cents: int) -> str:
@@ -236,7 +236,7 @@ def app_row(a: dict) -> str:
     specs = "<br>".join(a["grid_specs"])
     return f"""<div class="row" data-cat="app">
   <span class="row-serial">{tag(a['serial'])}</span>
-  <a class="row-thumb app" href="{a['url']}" aria-label="{a['name']}"><img src="{media(a['icon'], small=True)}" alt="" loading="lazy"></a>
+  <a class="row-thumb app" href="{a['url']}" aria-label="{a['name']}"><img src="{media(a['icon'], small=True)}" alt="Transmit OSC app icon" loading="lazy"></a>
   <div class="row-name">
     <a class="t" href="{a['url']}">{a['name']}</a>
     <span class="d">{a['tagline']}</span>
@@ -334,7 +334,12 @@ def page_shop() -> str:
     return (head("Shop — Contact Microphones &amp; EMF Mics | ATOMAT LAB",
                  "Shop handmade contact microphones, submersible piezo mics and EMF microphones for field "
                  "recording and experimental sound. In stock, shipped from the EU.",
-                 "shop.html", og_image=media("field5-shop.jpg"))
+                 "shop.html", og_image=media("field5-shop.jpg"),
+                 extra='<script type="application/ld+json">' + json.dumps({
+                     "@context": "https://schema.org", "@type": "ItemList", "name": "ATOMAT LAB instruments",
+                     "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{C.SITE}/{p['slug']}.html",
+                                          "name": p["name"]} for i, p in enumerate(C.PRODUCTS)]},
+                     ensure_ascii=False) + "</script>\n")
             + header("shop.html") + f"""
 <main id="main">
 <div class="wrap">
@@ -375,14 +380,47 @@ def page_shop() -> str:
 """ + footer())
 
 
+def product_schema(p: dict) -> dict:
+    """schema.org Product for Google (rich results, Shopping): every photo, per-country shipping, returns."""
+    import datetime
+    countries = [code for code, _n, _c in C.SHIPPING]
+    return {
+        "@context": "https://schema.org", "@type": "Product", "name": p["name"],
+        "sku": p["serial"], "mpn": p["serial"],
+        "image": [f"{C.SITE}/{media(g)}" for g in dict.fromkeys([p["hero"]] + p["gallery"])],
+        "description": p["schema_desc"], "brand": {"@type": "Brand", "name": "ATOMAT LAB"},
+        "category": "Electronics > Audio > Audio Components > Microphones" if p["cat"] == "mic"
+                    else "Electronics > Audio > Audio Accessories",
+        "url": f"{C.SITE}/{p['slug']}.html",
+        "offers": {
+            "@type": "Offer", "url": f"{C.SITE}/{p['slug']}.html", "priceCurrency": "EUR",
+            "price": f"{p['price'] / 100:.2f}",
+            "priceValidUntil": f"{datetime.date.today().year + 1}-12-31",
+            "availability": "https://schema.org/" + ("OutOfStock" if p.get("soldout") else "InStock"),
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {"@type": "Organization", "name": "ATOMAT LAB SRL", "url": C.SITE + "/"},
+            "shippingDetails": [{
+                "@type": "OfferShippingDetails",
+                "shippingRate": {"@type": "MonetaryAmount", "value": f"{cents / 100:.2f}", "currency": "EUR"},
+                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": code},
+            } for code, _name, cents in C.SHIPPING],
+            "hasMerchantReturnPolicy": {
+                "@type": "MerchantReturnPolicy", "applicableCountry": countries,
+                "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                "merchantReturnDays": 14, "returnMethod": "https://schema.org/ReturnByMail",
+            },
+        },
+    }
+
+
 def page_product(p: dict) -> str:
     specs = "".join(f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in p["specs"])
     values = "".join(f'<div class="card"><span class="m">{i + 1:02d}</span><h3>{t}</h3><p>{d}</p></div>'
                      for i, (t, d) in enumerate(p["values"]))
     gal = "".join(f"""<figure><img src="{media(g, small=True)}" data-full="{media(g)}"
-      alt="{p['name']} — photo {i + 1}" loading="lazy"></figure>""" for i, g in enumerate(p["gallery"]))
-    thumbs = "".join(f"""<button type="button" data-thumb="{media(g)}" data-alt="{p['name']} — photo {i + 1}"
-      aria-label="Show photo {i + 1}"><img src="{media(g, small=True)}" alt="" loading="lazy"></button>"""
+      alt="{C.alt(p, g, i)}" loading="lazy"></figure>""" for i, g in enumerate(p["gallery"]))
+    thumbs = "".join(f"""<button type="button" data-thumb="{media(g)}" data-alt="{C.alt(p, g, i)}"
+      aria-label="Show photo {i + 1}"><img src="{media(g, small=True)}" alt="{C.alt(p, g, i)}" loading="lazy"></button>"""
                      for i, g in enumerate(p["gallery"][:4]))
     quote = ""
     if p.get("review"):
@@ -396,19 +434,7 @@ def page_product(p: dict) -> str:
 </div>"""
     else:
         samples = '<div class="soon-box"><span class="m">Sound samples — coming soon</span></div>'
-    schema = json.dumps({
-        "@context": "https://schema.org", "@type": "Product", "name": p["name"],
-        "sku": p["serial"], "image": f"{C.SITE}/{media(p['gallery'][0])}",
-        "description": p["schema_desc"], "brand": {"@type": "Brand", "name": "ATOMAT LAB"},
-        "url": f"{C.SITE}/{p['slug']}.html",
-        "offers": {
-            "@type": "Offer", "url": f"{C.SITE}/{p['slug']}.html", "priceCurrency": "EUR",
-            "price": f"{p['price'] / 100:.2f}", "availability": "https://schema.org/" + ("OutOfStock" if p.get("soldout") else "InStock"),
-            "itemCondition": "https://schema.org/NewCondition",
-            "shippingDetails": {"@type": "OfferShippingDetails",
-                                "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "EU"}},
-        },
-    }, indent=1)
+    schema = json.dumps(product_schema(p), indent=1, ensure_ascii=False)
     spec_ruler = ruler(*p["freq"]) if p.get("freq") else ""
     return (head(p["seo_title"], p["seo_desc"], f"{p['slug']}.html",
                  og_image=media(p["gallery"][0]), og_type="product",

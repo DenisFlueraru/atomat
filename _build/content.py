@@ -187,6 +187,42 @@ PRODUCTS = [
 
 BY_SLUG = {p["slug"]: p for p in PRODUCTS}
 
+# What each product photo shows, for image search and screen readers (alt text).
+# A photo not listed here is described from the product's name and tagline.
+ALTS = {
+    "field5-1.jpg": "FIELD5 contact microphone on a glass of water as water is poured in",
+    "field5-2.jpg": "FIELD5 contact microphone with its suction cup, magnet and probe mounts",
+    "field5-3.jpg": "FIELD5 contact microphone stuck to a glass of water, recorder and headphones behind",
+    "field5-shop.jpg": "FIELD5 contact microphone kit in its box: XLR cable, mounts and stickers",
+    "field5-5.jpg": "FIELD5 contact microphone close-up with magnet and suction cup mounts",
+    "field5-6.jpg": "FIELD5 contact microphone recording an old wooden fence in the fog",
+    "field5-7.jpg": "FIELD5 contact microphone on a rusty metal gate hinge",
+    "field5-8.jpg": "FIELD5 contact microphone hanging from barbed wire",
+    "field5-9.jpg": "FIELD5 contact microphone on grass, plugged into a field recorder",
+    "crt2-1.jpg": "Green CRT2 contact microphone strapped to a tree trunk with velcro",
+    "crt2-2.jpg": "CRT2 contact microphone on a tree trunk, red cable hanging down",
+    "crt2-3.jpg": "Hand holding the CRT2 submersible contact microphone",
+    "crt2-4.jpg": "CRT2 contact microphone pressed against a rock",
+    "crt2-5.jpg": "CRT2 contact microphone with red cable and velcro strap on a rock",
+    "crt2-6.jpg": "CRT2 contact microphone with jack cable and velcro strap",
+    "crt1-1.jpg": "CRT1 piezo contact microphone with black cable and 6.3 mm jack",
+    "crt1-2.jpg": "CRT1 contact microphone, back of the waterproof piezo",
+    "crt1-3.jpg": "CRT1 contact microphone in its ATOMAT LAB evidence bag packaging",
+    "crt1-shop.jpg": "CRT1 contact microphone with red cable in its packaging",
+    "ert-1.jpg": "ERT electromagnetic EMF microphone with black cable and jack",
+    "ert-2.jpg": "ERT EMF microphone in its ATOMAT LAB evidence bag packaging",
+    "ert-3.jpg": "ERT EMF microphone packaging, back with instructions",
+    "ert-shop.jpg": "ERT EMF microphone listening to a quartz clock",
+    "raincatcher-1.jpg": "Raincatcher plexiglass rain plate on the FIELD5, recording rain on wet ground",
+    "raincatcher-2.jpg": "Raincatcher rain plate with FIELD5 contact microphone, set up outdoors",
+    "raincatcher-3.jpg": "Raincatcher engraved plexiglass plate seen from above with raindrops",
+    "raincatcher-4.jpg": "Raincatcher 30 cm rain plate on its 3D-printed stand",
+}
+
+
+def alt(p: dict, photo: str, i: int = 0) -> str:
+    return ALTS.get(photo, f"{p['name']} — {p['tagline'].lower()}, photo {i + 1}")
+
 FILTERS = [("all", "All"), ("mic", "Microphones"), ("acc", "Accessories"), ("app", "Apps")]
 
 # ---------------------------------------------------------------- apps

@@ -5,3 +5,4 @@ DRIVE-IMAGES/
 .DS_Store
 node_modules/
 .vercel
+__pycache__/
