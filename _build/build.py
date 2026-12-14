@@ -1150,6 +1150,17 @@ def invoice_build() -> dict:
     return {"invoice/index.html": html}
 
 
+# ---------------------------------------------------------------- student codes
+# A hidden page (/humansthatlisten.html) that hands out one Transmit OSC unlock code per
+# student. The codes are NOT in this repo: they live in the Upstash store behind
+# api/transmit-code.js. Add new codes at /humansthatlisten.html#admin.
+def students_build() -> dict:
+    html = (HERE / "students.html.tpl").read_text(encoding="utf-8").replace("__FONTS__", FONTS)
+    (ROOT / "humansthatlisten.html").write_text(html, encoding="utf-8")
+    print("students: humansthatlisten.html")
+    return {"humansthatlisten.html": html}
+
+
 # ---------------------------------------------------------------- driver
 def build() -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
@@ -1192,6 +1203,7 @@ def build() -> dict:
     print(f"{len(pages)} pages + assets/shop.css, assets/shop.js, api/create-checkout-session.js")
     pages.update(fair_build())
     pages.update(invoice_build())
+    pages.update(students_build())
     return pages
 
 
