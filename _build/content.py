@@ -24,7 +24,7 @@ SHIP_NOTE = "Handmade in Romania · in stock, ships within a few days · 14-day 
 # price: euro cents.  freq: (low, high) in Hz for the spec ruler.
 PRODUCTS = [
     dict(
-        slug="field5", name="FIELD5", serial="AL-F5", price=15000, cat="mic",
+        slug="field5", name="FIELD5", serial="AL-F5", price=16500, cat="mic",
         tagline="48V phantom-powered contact microphone",
         seo_title="FIELD5 — 48V Phantom Powered Contact Microphone | ATOMAT LAB",
         seo_desc=("FIELD5 is a submersible 48V phantom-powered contact microphone with Neutrik XLR "
@@ -123,7 +123,7 @@ PRODUCTS = [
         playlist=None, playlist_name=None, playlist_url=None,
     ),
     dict(
-        slug="ert", name="ERT", serial="AL-E1", price=4000, cat="mic",
+        slug="ert", name="ERT", serial="AL-E1", price=4500, cat="mic",
         tagline="Electromagnetic (EMF) microphone",
         seo_title="ERT — EMF Microphone for Listening to Electronics | ATOMAT LAB",
         seo_desc=("ERT is an electromagnetic (EMF) microphone that makes the hidden fields of "

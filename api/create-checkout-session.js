@@ -13,7 +13,7 @@ const CATALOG = {
     "name": "FIELD5",
     "tagline": "48V phantom-powered contact microphone",
     "serial": "AL-F5",
-    "price": 15000,
+    "price": 16500,
     "image": "media/field5-1.sm.jpg",
     "soldout": false
   },
@@ -37,7 +37,7 @@ const CATALOG = {
     "name": "ERT",
     "tagline": "Electromagnetic (EMF) microphone",
     "serial": "AL-E1",
-    "price": 4000,
+    "price": 4500,
     "image": "media/ert-1.sm.jpg",
     "soldout": false
   },

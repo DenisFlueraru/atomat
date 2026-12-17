@@ -4,7 +4,7 @@
    picks up the new copies the next time it opens the page online. */
 "use strict";
 
-var CACHE = "fair-0778cea655";
+var CACHE = "fair-41a97dda88";
 var FILES = [
   "/fair/",
   "/fair/manifest.webmanifest",

@@ -8,7 +8,7 @@
   "field5": {
     "name": "FIELD5",
     "serial": "AL-F5",
-    "price": 15000,
+    "price": 16500,
     "thumb": "media/field5-5.sm.jpg",
     "soldout": false
   },
@@ -29,7 +29,7 @@
   "ert": {
     "name": "ERT",
     "serial": "AL-E1",
-    "price": 4000,
+    "price": 4500,
     "thumb": "media/ert-shop.sm.jpg",
     "soldout": false
   },
